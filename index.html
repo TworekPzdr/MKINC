@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Walentynka 💕</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --background: hsl(340, 100%, 97%);
+      --foreground: hsl(340, 50%, 20%);
+      --primary: hsl(340, 80%, 55%);
+      --secondary: hsl(340, 60%, 90%);
+      --accent: hsl(0, 85%, 60%);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--primary) 30%, transparent),
+        var(--background),
+        color-mix(in srgb, var(--accent) 20%, transparent)
+      );
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--foreground);
+    }
+
+    .center {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .gif {
+      width: 340px;
+      border-radius: 1.5rem;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      justify-content: center;
+    }
+
+    button {
+      padding: 1.2rem 3rem;
+      font-size: 1.4rem;
+      border-radius: 1rem;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    #yes {
+      background: var(--primary);
+      color: white;
+      z-index: 3;
+      position: relative;
+    }
+
+    #no {
+      background: var(--secondary);
+      color: var(--foreground);
+      z-index: 1;
+    }
+
+    .hint {
+      opacity: 0;
+      animation: fadeIn 0.5s forwards;
+      color: rgba(0,0,0,0.6);
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -50px;
+      animation: float linear infinite;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(720deg); opacity: 0; }
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .success {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--primary) 20%, transparent),
+        var(--background),
+        color-mix(in srgb, var(--accent) 20%, transparent)
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      z-index: 10;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .success h1 {
+      font-size: 4rem;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      to { transform: translateY(-10px); }
+    }
+
+    .success img {
+      width: 420px;
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .confetti {
+      position: absolute;
+      top: -30px;
+      animation: confetti 3s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes confetti {
+      to {
+        transform: translateY(120vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="center" id="main">
+
+    <!-- GIF NA START -->
+    <img
+      class="gif"
+      src="https://media1.tenor.com/m/iTdKvUQlVrIAAAAd/minon.gif"
+      alt="gif start"
+    />
+
+    <h1 style="font-size:3.2rem; color:var(--primary);">
+      Zosiu zostaniesz moją Walentynką? 💕
+    </h1>
+
+    <div class="buttons">
+      <button id="yes">Tak 💖</button>
+      <button id="no">Nie 😢</button>
+    </div>
+
+    <p id="hint"></p>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const hint = document.getElementById("hint");
+    const main = document.getElementById("main");
+
+    let yesScale = 1;
+
+    noBtn.addEventListener("click", () => {
+      yesScale = Math.min(yesScale * 1.3, 6);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      if (yesScale > 2) {
+        noBtn.style.marginTop = "3rem";
+      }
+
+      hint.textContent = "Hmm... może jednak TAK? 😏";
+      hint.className = "hint";
+    });
+
+    yesBtn.addEventListener("click", () => {
+      main.style.display = "none";
+
+      const success = document.createElement("div");
+      success.className = "success";
+      success.innerHTML = `
+        <h1>Mamy to! 🎉</h1>
+        <img src="https://tenor.com/pl/view/dawid-dawid-jasper-jasper-jammer-wojcik-gif-24085957.gif" />
+        <p style="font-size:1.8rem;">Wiedziałem Esz! 💕</p>
+      `;
+
+      document.body.appendChild(success);
+      spawnConfetti();
+    });
+
+    function spawnHearts() {
+      setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = 10 + Math.random() * 25 + "px";
+        heart.style.animationDuration = 5 + Math.random() * 5 + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 10000);
+      }, 300);
+    }
+
+    function spawnConfetti() {
+      const icons = ["❤️","💕","💖","💗","💘","🎉","✨"];
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.textContent = icons[Math.floor(Math.random() * icons.length)];
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.animationDelay = Math.random() * 2 + "s";
+        c.style.fontSize = "2rem";
+        document.body.appendChild(c);
+      }
+    }
+
+    spawnHearts();
+  </script>
+</body>
+</html>
